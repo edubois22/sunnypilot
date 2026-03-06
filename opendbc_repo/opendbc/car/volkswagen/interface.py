@@ -103,3 +103,15 @@ class CarInterface(CarInterfaceBase):
     ret.safetyConfigs = safety_configs
 
     return ret
+
+  @staticmethod
+  def _get_params_sp(stock_cp: structs.CarParams, ret: structs.CarParamsSP, candidate, fingerprint,
+                     car_fw, alpha_long: bool, is_release_sp: bool, docs: bool) -> structs.CarParamsSP:
+    # MQB platform supports ICBM via GRA_ACC_01 button injection (GRA_Tip_Hoch / GRA_Tip_Runter).
+    # PQ and MLB use different button messages and are not supported.
+    if not stock_cp.openpilotLongitudinalControl \
+       and not (stock_cp.flags & VolkswagenFlags.PQ) \
+       and not (stock_cp.flags & VolkswagenFlags.MLB):
+      ret.intelligentCruiseButtonManagementAvailable = True
+
+    return ret
